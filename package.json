@@ -31,6 +31,7 @@
     "@angular/router": "20.1.7",
     "@softarc/native-federation-node": "^2.0.10",
     "@tailwindcss/postcss": "^4.1.12",
+    "axios": "^1.13.2",
     "daisyui": "^5.0.50",
     "es-module-shims": "^1.5.12",
     "lucide-angular": "^0.540.0",

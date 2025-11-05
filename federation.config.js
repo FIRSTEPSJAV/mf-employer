@@ -8,6 +8,7 @@ module.exports = withNativeFederation({
     './Component': './src/app/app.ts',
     './EmployersPage': './src/app/employers/employers.ts',
     './EmployerDetails': './src/app/employer-details/employer-details.ts',
+    './ChatIa': './src/app/chat-ia/chat-ia.ts',
   },
 
   shared: {

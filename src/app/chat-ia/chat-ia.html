@@ -1,0 +1,201 @@
+<main>
+  <div class="border-l-4 border-l-emerald-500 pl-3 flex justify-between items-center">
+    <h1 class="text-3xl font-bold">Chat de Reclutamiento</h1>
+    <button class="btn btn-outline btn-sm" (click)="resetChat()">
+      Nueva Consulta
+    </button>
+  </div>
+  
+  <div class="m-20 border border-gray-500 rounded-lg p-6 bg-white">
+    <!-- Chat container -->
+    <div class="chat-container mb-6" style="max-height: 400px; overflow-y: auto;">
+      
+      <!-- Mensaje inicial de la IA -->
+      <div class="chat chat-start">
+        <div class="chat-image avatar">
+          <div class="w-10 rounded-full">
+            <img
+              alt="AI Assistant"
+              src="https://img.daisyui.com/images/profile/demo/kenobee@192.webp"
+            />
+          </div>
+        </div>
+        <div class="chat-header">
+          Asistente IA
+          <time class="text-xs opacity-50">{{ getCurrentTime() }}</time>
+        </div>
+        <div class="chat-bubble">¡Hola! Te ayudaré a definir el perfil que necesitas. Empecemos...</div>
+      </div>
+
+      <!-- Mensajes dinámicos -->
+      @for (message of chatMessages; track $index) {
+        @if (message.sender === 'ai') {
+          <div class="chat chat-start">
+            <div class="chat-image avatar">
+              <div class="w-10 rounded-full">
+                <img
+                  alt="AI Assistant"
+                  src="https://img.daisyui.com/images/profile/demo/kenobee@192.webp"
+                />
+              </div>
+            </div>
+            <div class="chat-header">
+              Asistente IA
+              <time class="text-xs opacity-50">{{ message.timestamp }}</time>
+            </div>
+            <div class="chat-bubble" [innerHTML]="message.text"></div>
+          </div>
+        } @else {
+          <div class="chat chat-end">
+            <div class="chat-image avatar">
+              <div class="w-10 rounded-full">
+                <img
+                  alt="User"
+                  src="https://img.daisyui.com/images/profile/demo/anakeen@192.webp"
+                />
+              </div>
+            </div>
+            <div class="chat-header">
+              Tú
+              <time class="text-xs opacity-50">{{ message.timestamp }}</time>
+            </div>
+            <div class="chat-bubble">{{ message.text }}</div>
+          </div>
+        }
+      }
+
+      <!-- Loader cuando está procesando -->
+      @if (isLoading) {
+        <div class="chat chat-start">
+          <div class="chat-image avatar">
+            <div class="w-10 rounded-full">
+              <img
+                alt="AI Assistant"
+                src="https://img.daisyui.com/images/profile/demo/kenobee@192.webp"
+              />
+            </div>
+          </div>
+          <div class="chat-header">
+            Asistente IA
+            <time class="text-xs opacity-50">{{ getCurrentTime() }}</time>
+          </div>
+          <div class="chat-bubble">
+            <div class="flex items-center gap-2">
+              <span class="loading loading-dots loading-sm"></span>
+              Procesando tu información...
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Mensaje final cuando se completa el formulario -->
+      @if (isCompleted) {
+        <div class="chat chat-start">
+          <div class="chat-image avatar">
+            <div class="w-10 rounded-full">
+              <img
+                alt="AI Assistant"
+                src="https://img.daisyui.com/images/profile/demo/kenobee@192.webp"
+              />
+            </div>
+          </div>
+          <div class="chat-header">
+            Asistente IA
+            <time class="text-xs opacity-50">{{ getCurrentTime() }}</time>
+          </div>
+          <div class="chat-bubble">
+            <p>¿Necesitas buscar otro perfil?</p>
+            <button class="btn bg-emerald-500 text-white btn-sm mt-2" (click)="startNewSearch()">
+              Nueva Búsqueda
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Inputs según la etapa actual -->
+    @if (!isCompleted) {
+      <div class="input-section">
+        @switch (currentStep) {
+          @case (1) {
+            <div class="flex gap-4">
+              <input 
+                #profileInput
+                type="text" 
+                placeholder="Ej: Desarrollador Frontend Senior"
+                class="input input-bordered flex-1"
+                (keyup.enter)="submitProfile()"
+              />
+              <button class="btn bg-emerald-500 text-white" (click)="submitProfile()">
+                Enviar
+              </button>
+            </div>
+          }
+          
+          @case (2) {
+            <div class="flex gap-2">
+              @for (option of workModeOptions; track option) {
+                <button 
+                  class="btn btn-outline flex-1"
+                  [class.bg-emerald-500 text-white]="selectedWorkMode === option"
+                  (click)="selectWorkMode(option)"
+                >
+                  {{ option }}
+                </button>
+              }
+            </div>
+          }
+          
+          @case (3) {
+            <div class="flex gap-4">
+              <input 
+                #locationInput
+                type="text" 
+                placeholder="Ej: Madrid, España"
+                class="input input-bordered flex-1"
+                (keyup.enter)="submitLocation()"
+              />
+              <button class="btn bg-emerald-500 text-white" (click)="submitLocation()">
+                Enviar
+              </button>
+            </div>
+          }
+          
+          @case (4) {
+            <div class="flex items-center gap-4">
+              <div class="flex items-center gap-2">
+                <button class="btn btn-circle btn-outline" (click)="decrementProfiles()">
+                  -
+                </button>
+                <span class="text-lg font-semibold min-w-12 text-center">{{ profilesCount }} perfil{{ profilesCount !== 1 ? 'es' : '' }}</span>
+                <button class="btn btn-circle btn-outline" (click)="incrementProfiles()">
+                  +
+                </button>
+              </div>
+              <button class="btn bg-emerald-500 text-white flex-1" (click)="submitProfilesCount()">
+                Confirmar
+              </button>
+            </div>
+          }
+          
+          @case (5) {
+            <div class="flex items-center gap-4">
+              <div class="flex items-center gap-2">
+                <button class="btn btn-circle btn-outline" (click)="decrementMonths()">
+                  -
+                </button>
+                <span class="text-lg font-semibold min-w-12 text-center">{{ months }} meses</span>
+                <button class="btn btn-circle btn-outline" (click)="incrementMonths()">
+                  +
+                </button>
+              </div>
+              <button class="btn bg-emerald-500 text-white flex-1" (click)="submitMonths()">
+                Confirmar
+              </button>
+            </div>
+          }
+        }
+      </div>
+    }
+  </div>
+</main>
