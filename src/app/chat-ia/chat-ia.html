@@ -6,7 +6,7 @@
     </button>
   </div>
   
-  <div class="m-20 border border-gray-500 rounded-lg p-6 bg-white">
+  <div class="mt-10 border border-gray-200 rounded-lg p-6 bg-white">
     <!-- Chat container -->
     <div class="chat-container mb-6" style="max-height: 400px; overflow-y: auto;">
       
@@ -16,7 +16,7 @@
           <div class="w-10 rounded-full">
             <img
               alt="AI Assistant"
-              src="https://img.daisyui.com/images/profile/demo/kenobee@192.webp"
+              src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSInngCESQnAq4KvcKbb3XLqb90dd61J-phlw&s"
             />
           </div>
         </div>
@@ -35,7 +35,7 @@
               <div class="w-10 rounded-full">
                 <img
                   alt="AI Assistant"
-                  src="https://img.daisyui.com/images/profile/demo/kenobee@192.webp"
+                  src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSInngCESQnAq4KvcKbb3XLqb90dd61J-phlw&s"
                 />
               </div>
             </div>
@@ -51,7 +51,7 @@
               <div class="w-10 rounded-full">
                 <img
                   alt="User"
-                  src="https://img.daisyui.com/images/profile/demo/anakeen@192.webp"
+                  src="https://avatar.iran.liara.run/username?username=user"
                 />
               </div>
             </div>
@@ -71,7 +71,7 @@
             <div class="w-10 rounded-full">
               <img
                 alt="AI Assistant"
-                src="https://img.daisyui.com/images/profile/demo/kenobee@192.webp"
+                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSInngCESQnAq4KvcKbb3XLqb90dd61J-phlw&s"
               />
             </div>
           </div>
@@ -95,7 +95,7 @@
             <div class="w-10 rounded-full">
               <img
                 alt="AI Assistant"
-                src="https://img.daisyui.com/images/profile/demo/kenobee@192.webp"
+                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSInngCESQnAq4KvcKbb3XLqb90dd61J-phlw&s"
               />
             </div>
           </div>
@@ -105,7 +105,7 @@
           </div>
           <div class="chat-bubble">
             <p>¿Necesitas buscar otro perfil?</p>
-            <button class="btn bg-emerald-500 text-white btn-sm mt-2" (click)="startNewSearch()">
+            <button class="btn btn-primary btn-sm mt-2" (click)="startNewSearch()">
               Nueva Búsqueda
             </button>
           </div>
@@ -126,7 +126,7 @@
                 class="input input-bordered flex-1"
                 (keyup.enter)="submitProfile()"
               />
-              <button class="btn bg-emerald-500 text-white" (click)="submitProfile()">
+              <button class="btn btn-primary" (click)="submitProfile()">
                 Enviar
               </button>
             </div>
@@ -137,7 +137,7 @@
               @for (option of workModeOptions; track option) {
                 <button 
                   class="btn btn-outline flex-1"
-                  [class.bg-emerald-500 text-white]="selectedWorkMode === option"
+                  [class.btn-primary]="selectedWorkMode === option"
                   (click)="selectWorkMode(option)"
                 >
                   {{ option }}
@@ -155,7 +155,7 @@
                 class="input input-bordered flex-1"
                 (keyup.enter)="submitLocation()"
               />
-              <button class="btn bg-emerald-500 text-white" (click)="submitLocation()">
+              <button class="btn btn-primary" (click)="submitLocation()">
                 Enviar
               </button>
             </div>
@@ -172,7 +172,7 @@
                   +
                 </button>
               </div>
-              <button class="btn bg-emerald-500 text-white flex-1" (click)="submitProfilesCount()">
+              <button class="btn btn-primary flex-1" (click)="submitProfilesCount()">
                 Confirmar
               </button>
             </div>
@@ -189,7 +189,7 @@
                   +
                 </button>
               </div>
-              <button class="btn bg-emerald-500 text-white flex-1" (click)="submitMonths()">
+              <button class="btn btn-primary flex-1" (click)="submitMonths()">
                 Confirmar
               </button>
             </div>

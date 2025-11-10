@@ -2,6 +2,7 @@ import { Component, OnInit, ViewChild, ElementRef, AfterViewChecked } from '@ang
 import { Router } from '@angular/router';
 import axios from 'axios';
 import { environment } from '../../environments/environment';
+import { CommonModule } from '@angular/common';
 
 interface ChatMessage {
   text: string;
@@ -14,9 +15,10 @@ interface CandidateResult {
   file_url: string;
   distance: number;
 }
+
 @Component({
   selector: 'app-chat-ia',
-  imports: [],
+  imports: [CommonModule],
   templateUrl: './chat-ia.html',
   styleUrl: './chat-ia.css',
 })
