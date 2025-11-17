@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild, ElementRef, AfterViewChecked } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import axios from 'axios';
 import { environment } from '../../environments/environment';
 import { CommonModule } from '@angular/common';
@@ -8,6 +8,8 @@ interface ChatMessage {
   text: string;
   sender: 'user' | 'ai';
   timestamp: string;
+  isResults?: boolean;
+  candidates?: any[];
 }
 
 interface CandidateResult {
@@ -16,9 +18,51 @@ interface CandidateResult {
   distance: number;
 }
 
+interface Profile {
+  id: number;
+  user: {
+    id: number;
+    username: string;
+    name: string;
+    email: string;
+    phoneNumber: string;
+    role: string;
+  };
+  skills: Array<{
+    id: number;
+    name: string;
+    proficiency: string;
+  }>;
+  languages: Array<{
+    id: number;
+    name: string;
+    proficiency: string;
+  }>;
+  experiences: Array<{
+    id: number;
+    title: string;
+    entity: string;
+    description: string;
+    location: string;
+  }>;
+  educations: Array<{
+    id: number;
+    institution: string;
+    title: string;
+    description: string;
+  }>;
+  certificates: Array<{
+    id: number;
+    name: string;
+    issuer: string;
+    description: string;
+  }>;
+  cvurl: string;
+}
+
 @Component({
   selector: 'app-chat-ia',
-  imports: [CommonModule],
+  imports: [CommonModule, RouterModule],
   templateUrl: './chat-ia.html',
   styleUrl: './chat-ia.css',
 })
@@ -31,6 +75,7 @@ export class ChatIa implements OnInit, AfterViewChecked {
   isCompleted = false;
   months = 6;
   profilesCount = 1;
+  profiles: Profile[] = [];
 
   selectedWorkMode: string = '';
   workModeOptions = ['Remoto', 'Presencial', 'Híbrido'];
@@ -53,7 +98,15 @@ export class ChatIa implements OnInit, AfterViewChecked {
 
   constructor(private router: Router) {}
 
-  ngOnInit() {
+  async ngOnInit() {
+    try {
+      const response = await axios.get(`${environment.apiUrl}/api/ms-profiles/profile/all`);
+      this.profiles = response.data;
+      console.log('Perfiles cargados:', this.profiles);
+    } catch (error) {
+      console.error('Error al obtener los perfiles:', error);
+    }
+
     setTimeout(() => {
       if (this.profileInput) {
         this.profileInput.nativeElement.focus();
@@ -77,6 +130,28 @@ export class ChatIa implements OnInit, AfterViewChecked {
       hour: '2-digit',
       minute: '2-digit',
     });
+  }
+
+  // Métodos auxiliares para el template
+  formatLanguages(languages: any[]): string {
+    if (!languages || languages.length === 0) {
+      return 'No especificados';
+    }
+    return languages.map(lang => `${lang.name} (${lang.proficiency})`).join(', ');
+  }
+
+  formatTopSkills(skills: any[]): string {
+    if (!skills || skills.length === 0) {
+      return 'No especificadas';
+    }
+    return skills.slice(0, 3).map(skill => skill.name).join(', ');
+  }
+
+  getEducation(educations: any[]): string {
+    if (!educations || educations.length === 0) {
+      return 'No especificada';
+    }
+    return educations[0]?.institution || 'No especificada';
   }
 
   submitProfile() {
@@ -151,8 +226,8 @@ export class ChatIa implements OnInit, AfterViewChecked {
     setTimeout(() => {
       this.currentStep = 5;
       this.addMessage(
-        '5) ¿Por cuántos meses necesitas el' +
-          (this.profilesCount === 1 ? ' perfil?' : 's perfiles?'),
+        '5) ¿Por cuántos meses necesitas' +
+          (this.profilesCount === 1 ? ' el perfil?' : ' los perfiles?'),
         'ai'
       );
     }, 500);
@@ -191,7 +266,7 @@ export class ChatIa implements OnInit, AfterViewChecked {
     }
       • Duración: ${this.chatData.months} meses
     `;
-    
+
     const token = localStorage.getItem('employerToken');
 
     const req = {
@@ -213,12 +288,9 @@ export class ChatIa implements OnInit, AfterViewChecked {
       );
 
       console.log('✅ Consulta exitosa', response.data);
-      
-      // Construir mensaje con resultados
-      const matchResults = this.buildMatchResults(response.data.results);
-      
-      this.addMessage(results + matchResults, 'ai');
-      
+
+      // Agregar mensaje de resultados con candidatos
+      this.addResultsMessage(results, response.data.results);
     } catch (error: any) {
       console.error('❌ Error al hacer consulta:', error);
       this.addMessage(`⚠️ Error al procesar la solicitud: ${error.message}`, 'ai');
@@ -228,56 +300,30 @@ export class ChatIa implements OnInit, AfterViewChecked {
     this.isCompleted = true;
   }
 
-  buildMatchResults(candidates: CandidateResult[]): string {
-    if (!candidates || candidates.length === 0) {
-      return '\n\n❌ No se encontraron candidatos que coincidan con tu búsqueda.';
-    }
-
-    // Ordenar por distancia (menor distancia = mejor)
+  addResultsMessage(resultsText: string, candidates: CandidateResult[]) {
     const sortedCandidates = candidates.sort((a, b) => a.distance - b.distance);
     
-    let resultsHTML = `\n\n🎯 <strong>ENCONTRÉ ${sortedCandidates.length} CANDIDATOS</strong>\n\n`;
-    
-    sortedCandidates.forEach((candidate, index) => {
-      const similarityPercent = this.calculateSimilarityPercent(candidate.distance);
-      const stars = this.getSimilarityStars(candidate.distance);
-      
-      resultsHTML += `
-        <div class="mb-3 p-3 bg-gray-50 rounded-lg">
-          <div class="flex justify-between items-start">
-            <div>
-              <strong>${index + 1}. ${stars} Usuario ${candidate.user_id}</strong><br>
-              📊 Coincidencia: <strong>${similarityPercent}%</strong><br>
-              📄 CV: ${this.extractFileName(candidate.file_url)}
-            </div>
-            <button 
-              onclick="window.open('/perfil/${candidate.user_id}', '_blank')" 
-              class="btn btn-primary btn-sm"
-            >
-              Ver Perfil
-            </button>
-          </div>
-        </div>
-      `;
+    this.chatMessages.push({
+      text: resultsText,
+      sender: 'ai',
+      timestamp: this.getCurrentTime(),
+      isResults: true,
+      candidates: sortedCandidates.map(candidate => ({
+        ...candidate,
+        profile: this.getProfileByUserId(candidate.user_id),
+        similarityPercent: this.calculateSimilarityPercent(candidate.distance)
+      }))
     });
+  }
 
-    resultsHTML += `\n<em>💡 <strong>Entre más cercano a 0 la distancia, mejor la coincidencia</strong></em>`;
-    
-    return resultsHTML;
+  getProfileByUserId(userId: string): Profile | null {
+    const userIdNum = parseInt(userId);
+    return this.profiles.find((profile) => profile.user.id === userIdNum) || null;
   }
 
   calculateSimilarityPercent(distance: number): number {
-    // Convertir distancia a porcentaje de similitud
-    const similarityPercent = Math.max(0, 100 - (distance * 100));
-    return Math.round(similarityPercent * 10) / 10; // Redondear a 1 decimal
-  }
-
-  getSimilarityStars(distance: number): string {
-    if (distance < 0.2) return '⭐⭐⭐⭐⭐';
-    if (distance < 0.4) return '⭐⭐⭐⭐';
-    if (distance < 0.6) return '⭐⭐⭐';
-    if (distance < 0.8) return '⭐⭐';
-    return '⭐';
+    const similarityPercent = Math.max(0, 100 - distance * 100);
+    return Math.round(similarityPercent * 10) / 10;
   }
 
   extractFileName(fileUrl: string): string {
@@ -285,9 +331,8 @@ export class ChatIa implements OnInit, AfterViewChecked {
     return parts[parts.length - 1] || 'CV.pdf';
   }
 
-  // Método para navegar al perfil (alternativa al onclick)
   viewProfile(userId: string) {
-    this.router.navigate(['/perfil', userId]);
+    this.router.navigate(['/freelancers', userId]);
   }
 
   startNewSearch() {
@@ -304,8 +349,18 @@ export class ChatIa implements OnInit, AfterViewChecked {
       months: 0,
     };
 
-    this.addMessage('¡Perfecto! Comencemos con una nueva búsqueda.', 'ai');
-    this.addMessage('1) ¿Qué perfil necesitas?', 'ai');
+    this.chatMessages = [
+      {
+        text: '¡Perfecto! Comencemos con una nueva búsqueda.',
+        sender: 'ai',
+        timestamp: this.getCurrentTime(),
+      },
+      {
+        text: '1) ¿Qué perfil necesitas?',
+        sender: 'ai',
+        timestamp: this.getCurrentTime(),
+      },
+    ];
 
     setTimeout(() => {
       if (this.profileInput) {

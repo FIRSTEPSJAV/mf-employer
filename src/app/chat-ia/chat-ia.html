@@ -1,88 +1,161 @@
-<main>
-  <div class="border-l-4 border-l-emerald-500 pl-3 flex justify-between items-center">
-    <h1 class="text-3xl font-bold">Chat de Reclutamiento</h1>
+<main class="container mx-auto px-4 py-8">
+  <div class="border-l-4 border-l-emerald-500 pl-3 flex justify-between items-center mb-8">
+    <h1 class="text-3xl font-bold text-gray-800">Chat de Reclutamiento</h1>
     <button class="btn btn-outline btn-sm" (click)="resetChat()">
       Nueva Consulta
     </button>
   </div>
   
-  <div class="mt-10 border border-gray-200 rounded-lg p-6 bg-white">
+  <div class="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
     <!-- Chat container -->
-    <div class="chat-container mb-6" style="max-height: 400px; overflow-y: auto;">
+    <div class="chat-container p-6 bg-gray-50" style="max-height: 500px; overflow-y: auto;">
       
       <!-- Mensaje inicial de la IA -->
-      <div class="chat chat-start">
+      <div class="chat chat-start mb-4">
         <div class="chat-image avatar">
-          <div class="w-10 rounded-full">
-            <img
-              alt="AI Assistant"
-              src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSInngCESQnAq4KvcKbb3XLqb90dd61J-phlw&s"
-            />
+          <div class="w-10 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold">
+            IA
           </div>
         </div>
-        <div class="chat-header">
+        <div class="chat-header text-sm font-semibold text-gray-700 mb-1">
           Asistente IA
-          <time class="text-xs opacity-50">{{ getCurrentTime() }}</time>
+          <time class="text-xs opacity-50 ml-2">{{ getCurrentTime() }}</time>
         </div>
-        <div class="chat-bubble">¡Hola! Te ayudaré a definir el perfil que necesitas. Empecemos...</div>
+        <div class="chat-bubble bg-white border border-gray-200 text-gray-800 shadow-sm">
+          ¡Hola! Te ayudaré a encontrar el talento perfecto para tu equipo. Empecemos...
+        </div>
       </div>
 
       <!-- Mensajes dinámicos -->
       @for (message of chatMessages; track $index) {
-        @if (message.sender === 'ai') {
-          <div class="chat chat-start">
+        @if (message.sender === 'ai' && !message.isResults) {
+          <div class="chat chat-start mb-4">
             <div class="chat-image avatar">
-              <div class="w-10 rounded-full">
-                <img
-                  alt="AI Assistant"
-                  src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSInngCESQnAq4KvcKbb3XLqb90dd61J-phlw&s"
-                />
+              <div class="w-10 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold">
+                IA
               </div>
             </div>
-            <div class="chat-header">
+            <div class="chat-header text-sm font-semibold text-gray-700 mb-1">
               Asistente IA
-              <time class="text-xs opacity-50">{{ message.timestamp }}</time>
+              <time class="text-xs opacity-50 ml-2">{{ message.timestamp }}</time>
             </div>
-            <div class="chat-bubble" [innerHTML]="message.text"></div>
+            <div class="chat-bubble bg-white border border-gray-200 text-gray-800 shadow-sm" [innerHTML]="message.text"></div>
           </div>
-        } @else {
-          <div class="chat chat-end">
+        } 
+        @else if (message.sender === 'ai' && message.isResults) {
+          <!-- Mensaje de resultados con candidatos -->
+          <div class="chat chat-start mb-4">
             <div class="chat-image avatar">
-              <div class="w-10 rounded-full">
-                <img
-                  alt="User"
-                  src="https://avatar.iran.liara.run/username?username=user"
-                />
+              <div class="w-10 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold">
+                IA
               </div>
             </div>
-            <div class="chat-header">
-              Tú
-              <time class="text-xs opacity-50">{{ message.timestamp }}</time>
+            <div class="chat-header text-sm font-semibold text-gray-700 mb-1">
+              Asistente IA
+              <time class="text-xs opacity-50 ml-2">{{ message.timestamp }}</time>
             </div>
-            <div class="chat-bubble">{{ message.text }}</div>
+            <div class="chat-bubble bg-white border border-gray-200 text-gray-800 shadow-sm max-w-4xl">
+              <div [innerHTML]="message.text"></div>
+              
+              <div class="mt-4">
+                <div class="text-lg font-bold text-green-600 mb-4">
+                  🎯 ENCONTRÉ {{ message.candidates?.length || 0 }} CANDIDATOS
+                </div>
+                
+                @for (candidate of message.candidates; track $index; let i = $index) {
+                  <div class="mb-4 p-4 bg-white border border-gray-200 rounded-lg shadow-sm">
+                    <div class="flex justify-between items-start mb-3">
+                      <div class="flex-1">
+                        @if (candidate.profile) {
+                          <strong class="text-lg">{{ i + 1 }}. ⭐ {{ candidate.profile.user.name }}</strong>
+                          <div class="text-sm text-gray-600 mt-1">
+                            <span class="inline-block bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs mr-2">
+                              {{ candidate.profile.experiences.length }} experiencia{{ candidate.profile.experiences.length !== 1 ? 's' : '' }}
+                            </span>
+                            <span class="inline-block bg-green-100 text-green-800 px-2 py-1 rounded text-xs">
+                              {{ candidate.profile.skills.length }} habilidade{{ candidate.profile.skills.length !== 1 ? 's' : '' }}
+                            </span>
+                          </div>
+                        } @else {
+                          <strong class="text-lg">{{ i + 1 }}. ⭐ Usuario {{ candidate.user_id }}</strong>
+                        }
+                      </div>
+                      <button 
+                        class="btn btn-primary btn-sm ml-2"
+                        (click)="viewProfile(candidate.user_id)"
+                      >
+                        Ver Perfil
+                      </button>
+                    </div>
+
+                    @if (candidate.profile) {
+                      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                        <div>
+                          <strong>🎓 Formación:</strong> 
+                          {{ getEducation(candidate.profile.educations) }}
+                        </div>
+                        <div>
+                          <strong>🗣️ Idiomas:</strong> 
+                          {{ formatLanguages(candidate.profile.languages) }}
+                        </div>
+                        <div class="md:col-span-2">
+                          <strong>💼 Experiencia Relevante:</strong>
+                          @for (exp of candidate.profile.experiences.slice(0, 2); track $index) {
+                            <div class="ml-2 mt-1">• {{ exp.title }} - {{ exp.entity }}</div>
+                          }
+                        </div>
+                        <div class="md:col-span-2">
+                          <strong>🛠️ Habilidades Principales:</strong> 
+                          {{ formatTopSkills(candidate.profile.skills) }}
+                        </div>
+                      </div>
+
+                      <div class="mt-3 pt-3 border-t border-gray-200 text-xs text-gray-500">
+                        <strong>📄 CV:</strong> {{ extractFileName(candidate.file_url) }}
+                      </div>
+                    } @else {
+                      <div class="text-sm text-gray-600">
+                        <strong>📄 CV:</strong> {{ extractFileName(candidate.file_url) }}
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        }
+        @else if (message.sender === 'user') {
+          <div class="chat chat-end mb-4">
+            <div class="chat-image avatar">
+              <div class="w-10 rounded-full bg-gradient-to-r from-green-500 to-teal-600 flex items-center justify-center text-white font-bold">
+                Tú
+              </div>
+            </div>
+            <div class="chat-header text-sm font-semibold text-gray-700 mb-1">
+              Tú
+              <time class="text-xs opacity-50 ml-2">{{ message.timestamp }}</time>
+            </div>
+            <div class="chat-bubble bg-blue-500 text-white border-none shadow-sm">{{ message.text }}</div>
           </div>
         }
       }
 
       <!-- Loader cuando está procesando -->
       @if (isLoading) {
-        <div class="chat chat-start">
+        <div class="chat chat-start mb-4">
           <div class="chat-image avatar">
-            <div class="w-10 rounded-full">
-              <img
-                alt="AI Assistant"
-                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSInngCESQnAq4KvcKbb3XLqb90dd61J-phlw&s"
-              />
+            <div class="w-10 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold">
+              IA
             </div>
           </div>
-          <div class="chat-header">
+          <div class="chat-header text-sm font-semibold text-gray-700 mb-1">
             Asistente IA
-            <time class="text-xs opacity-50">{{ getCurrentTime() }}</time>
+            <time class="text-xs opacity-50 ml-2">{{ getCurrentTime() }}</time>
           </div>
-          <div class="chat-bubble">
-            <div class="flex items-center gap-2">
-              <span class="loading loading-dots loading-sm"></span>
-              Procesando tu información...
+          <div class="chat-bubble bg-white border border-gray-200 text-gray-800 shadow-sm">
+            <div class="flex items-center gap-3">
+              <span class="loading loading-dots loading-sm text-blue-500"></span>
+              <span class="text-gray-600">Buscando los mejores candidatos para ti...</span>
             </div>
           </div>
         </div>
@@ -90,54 +163,57 @@
 
       <!-- Mensaje final cuando se completa el formulario -->
       @if (isCompleted) {
-        <div class="chat chat-start">
+        <div class="chat chat-start mb-4">
           <div class="chat-image avatar">
-            <div class="w-10 rounded-full">
-              <img
-                alt="AI Assistant"
-                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSInngCESQnAq4KvcKbb3XLqb90dd61J-phlw&s"
-              />
+            <div class="w-10 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold">
+              IA
             </div>
           </div>
-          <div class="chat-header">
+          <div class="chat-header text-sm font-semibold text-gray-700 mb-1">
             Asistente IA
-            <time class="text-xs opacity-50">{{ getCurrentTime() }}</time>
+            <time class="text-xs opacity-50 ml-2">{{ getCurrentTime() }}</time>
           </div>
-          <div class="chat-bubble">
-            <p>¿Necesitas buscar otro perfil?</p>
-            <button class="btn btn-primary btn-sm mt-2" (click)="startNewSearch()">
-              Nueva Búsqueda
-            </button>
+          <div class="chat-bubble bg-white border border-gray-200 text-gray-800 shadow-sm">
+            <p class="mb-3">¿Te gustaría buscar otro perfil o necesitas más información?</p>
+            <div class="flex gap-2">
+              <button class="btn btn-primary btn-sm" (click)="startNewSearch()">
+                Nueva Búsqueda
+              </button>
+              <button class="btn btn-outline btn-sm" (click)="resetChat()">
+                Comenzar de nuevo
+              </button>
+            </div>
           </div>
         </div>
       }
     </div>
 
     <!-- Inputs según la etapa actual -->
-    @if (!isCompleted) {
-      <div class="input-section">
+    @if (!isCompleted && !isLoading) {
+      <div class="input-section p-6 border-t border-gray-200 bg-white">
         @switch (currentStep) {
           @case (1) {
-            <div class="flex gap-4">
+            <div class="flex gap-3">
               <input 
                 #profileInput
                 type="text" 
-                placeholder="Ej: Desarrollador Frontend Senior"
-                class="input input-bordered flex-1"
+                placeholder="Ej: Desarrollador React, Diseñador UX, Project Manager..."
+                class="input input-bordered flex-1 focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
                 (keyup.enter)="submitProfile()"
               />
-              <button class="btn btn-primary" (click)="submitProfile()">
-                Enviar
+              <button class="btn btn-primary px-6" (click)="submitProfile()">
+                Continuar
               </button>
             </div>
           }
           
           @case (2) {
-            <div class="flex gap-2">
+            <div class="flex gap-3 flex-wrap">
               @for (option of workModeOptions; track option) {
                 <button 
-                  class="btn btn-outline flex-1"
+                  class="btn flex-1 min-w-32 transition-all duration-200"
                   [class.btn-primary]="selectedWorkMode === option"
+                  [class.btn-outline]="selectedWorkMode !== option"
                   (click)="selectWorkMode(option)"
                 >
                   {{ option }}
@@ -147,50 +223,60 @@
           }
           
           @case (3) {
-            <div class="flex gap-4">
+            <div class="flex gap-3">
               <input 
                 #locationInput
                 type="text" 
-                placeholder="Ej: Madrid, España"
-                class="input input-bordered flex-1"
+                placeholder="Ej: Bogotá, Colombia - Madrid, España - Ciudad de México..."
+                class="input input-bordered flex-1 focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
                 (keyup.enter)="submitLocation()"
               />
-              <button class="btn btn-primary" (click)="submitLocation()">
-                Enviar
+              <button class="btn btn-primary px-6" (click)="submitLocation()">
+                Continuar
               </button>
             </div>
           }
           
           @case (4) {
-            <div class="flex items-center gap-4">
-              <div class="flex items-center gap-2">
-                <button class="btn btn-circle btn-outline" (click)="decrementProfiles()">
-                  -
-                </button>
-                <span class="text-lg font-semibold min-w-12 text-center">{{ profilesCount }} perfil{{ profilesCount !== 1 ? 'es' : '' }}</span>
-                <button class="btn btn-circle btn-outline" (click)="incrementProfiles()">
-                  +
-                </button>
+            <div class="flex items-center gap-6">
+              <div class="flex items-center gap-4 bg-gray-50 px-4 py-3 rounded-lg">
+                <span class="text-gray-700 font-medium">Cantidad:</span>
+                <div class="flex items-center gap-3">
+                  <button class="btn btn-circle btn-outline btn-sm" (click)="decrementProfiles()">
+                    -
+                  </button>
+                  <span class="text-lg font-semibold min-w-12 text-center text-blue-600">
+                    {{ profilesCount }} perfil{{ profilesCount !== 1 ? 'es' : '' }}
+                  </span>
+                  <button class="btn btn-circle btn-outline btn-sm" (click)="incrementProfiles()">
+                    +
+                  </button>
+                </div>
               </div>
-              <button class="btn btn-primary flex-1" (click)="submitProfilesCount()">
+              <button class="btn btn-primary flex-1 px-8" (click)="submitProfilesCount()">
                 Confirmar
               </button>
             </div>
           }
           
           @case (5) {
-            <div class="flex items-center gap-4">
-              <div class="flex items-center gap-2">
-                <button class="btn btn-circle btn-outline" (click)="decrementMonths()">
-                  -
-                </button>
-                <span class="text-lg font-semibold min-w-12 text-center">{{ months }} meses</span>
-                <button class="btn btn-circle btn-outline" (click)="incrementMonths()">
-                  +
-                </button>
+            <div class="flex items-center gap-6">
+              <div class="flex items-center gap-4 bg-gray-50 px-4 py-3 rounded-lg">
+                <span class="text-gray-700 font-medium">Duración:</span>
+                <div class="flex items-center gap-3">
+                  <button class="btn btn-circle btn-outline btn-sm" (click)="decrementMonths()">
+                    -
+                  </button>
+                  <span class="text-lg font-semibold min-w-12 text-center text-blue-600">
+                    {{ months }} meses
+                  </span>
+                  <button class="btn btn-circle btn-outline btn-sm" (click)="incrementMonths()">
+                    +
+                  </button>
+                </div>
               </div>
-              <button class="btn btn-primary flex-1" (click)="submitMonths()">
-                Confirmar
+              <button class="btn btn-primary flex-1 px-8" (click)="submitMonths()">
+                Buscar Candidatos
               </button>
             </div>
           }
